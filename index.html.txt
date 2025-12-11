@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Profile App</title>
+<style>
+body { font-family: sans-serif; max-width: 400px; margin: 30px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+input[type="text"], input[type="number"], input[type="date"], textarea { width: 100%; padding: 10px; margin: 8px 0 20px 0; display: inline-block; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+button { background-color: #4CAF50; color: white; padding: 14px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; }
+#output { margin-top: 20px; padding: 10px; border-radius: 4px; }
+.success { background-color: #e6ffe6; color: green; border: 1px solid green; }
+.error { background-color: #ffe6e6; color: red; border: 1px solid red; }
+</style>
+</head>
+<body>
+<h1>User Profile Input</h1>
+
+<form id="userInfoForm">
+<label for="name">NAME:</label>
+<input type="text" id="name" required>
+
+<label for="age">AGE:</label>
+<input type="number" id="age" min="1" required>
+
+<label for="birthday">BIRTHDAY (YYYY-MM-DD):</label>
+<input type="date" id="birthday" required>
+
+<label for="address">ADDRESS:</label>
+<textarea id="address" rows="3" required></textarea>
+
+<button type="submit">SUBMIT PROFILE</button>
+</form>
+
+<div id="output"></div>
+
+<script>
+// --- FUNCTION DEFINITION (Your code from before) ---
+function processUserData(name, ageString, birthday, address) {
+const minAge = 18;
+const MAX_ADDRESS_LENGTH = 200;
+
+if (!name || !ageString || !birthday || !address) {
+return { success: false, message: "Error: All fields are required." };
+}
+const age = parseInt(ageString, 10);
+if (isNaN(age) || age < 1 || ageString.includes('.')) {
+return { success: false, message: "Error: Age must be a whole, positive number." };
+}
+if (age < minAge) {
+return { success: false, message: `Error: User must be at least ${minAge} years old.` };
+}
+if (address.length > MAX_ADDRESS_LENGTH) {
+return { success: false, message: `Error: Address exceeds maximum length of ${MAX_ADDRESS_LENGTH} characters.` };
+}
+const processedData = {
+fullName: name.trim(),
+ageYears: age,
+birthDate: new Date(birthday).toISOString().split('T')[0],
+fullAddress: address.trim()
+};
+return {
+success: true,
+message: "User data successfully processed and validated.",
+data: processedData
+};
+}
+
+// --- EVENT LISTENER (The code that runs the app) ---
+document.getElementById('userInfoForm').addEventListener('submit', function(event) {
+event.preventDefault();
+
+// Get RAW input values
+const nameInput = document.getElementById('name').value;
+const ageInput = document.getElementById('age').value;
+const birthdayInput = document.getElementById('birthday').value;
+const addressInput = document.getElementById('address').value;
+
+// Run the validation function
+const processingResult = processUserData(
+nameInput,
+ageInput,
+birthdayInput,
+addressInput
+);
+
+const outputDiv = document.getElementById('output');
+outputDiv.innerHTML = ''; // Clear previous output
+
+// Handle the result
+if (processingResult.success) {
+const data = processingResult.data;
+outputDiv.className = 'success';
+outputDiv.innerHTML = `
+<h3>✅ Success! Data Processed:</h3>
+<p><strong>Name:</strong> ${data.fullName}</p>
+<p><strong>Age:</strong> ${data.ageYears}</p>
+<p><strong>Address:</strong> ${data.fullAddress}</p>
+`;
+this.reset(); // Clear form on success
+} else {
+outputDiv.className = 'error';
+outputDiv.innerHTML = `
+<h3>✅ Validation Success:</h3>
+<p>${processingResult.message}</p>
+`;
+}
+});
+</script>
+</body>
+</html>
